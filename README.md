@@ -19,7 +19,7 @@ https://promptshare.cc/connect
 | **Codex** | `codex plugin marketplace add 2earl/promptshare-plugin`, or `codex mcp add promptshare --url https://mcp.2earl.com/promptshare` and `codex mcp login promptshare` |
 | **Gemini CLI** | `gemini extensions install https://github.com/2earl/promptshare-plugin` |
 | **Gemini** (gemini.google.com) | Settings → Connected Apps → Add a custom app → `https://mcp.2earl.com/promptshare` |
-| **Antigravity** | Add [`antigravity/mcp_config.json`](antigravity/mcp_config.json)'s entry to your `mcp_config.json` (agent panel → … → MCP Servers → Manage MCP Servers → View raw config), then **Authenticate** |
+| **Antigravity** | `agy plugin install https://github.com/2earl/promptshare-plugin`, or add [`antigravity/mcp_config.json`](antigravity/mcp_config.json)'s entry to your `mcp_config.json`, then **Authenticate** |
 | **Any other MCP client** | Streamable HTTP at `https://mcp.2earl.com/promptshare`, OAuth 2.1 with discovery (RFC 9728), DCR or CIMD |
 
 ## What's here
@@ -31,7 +31,8 @@ https://promptshare.cc/connect
 | `.claude-plugin/marketplace.json` | Claude Code marketplace `2earl` |
 | `plugin.json`, `mcp.json`, `assets/` | OpenAI plugin (ChatGPT and Codex), Agent Plugins format |
 | `.agents/plugins/marketplace.json` | Codex marketplace `2earl` |
-| `antigravity/mcp_config.json` | Antigravity |
+| `.antigravity-plugin/plugin.json`, `mcp_config.json`, `assets/antigravity-logo.png` | Antigravity plugin (and its Marketplace) |
+| `antigravity/mcp_config.json` | Antigravity, by hand |
 | `scripts/build-openai-zip.sh` | The ZIP for OpenAI's plugin portal |
 
 ## Privacy and terms

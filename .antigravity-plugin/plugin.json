@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "promptshare",
+  "displayName": "Prompt Share",
+  "version": "1.0.0",
+  "description": "Keep the prompts you reuse and shared session notes (briefs, decisions, tasks), and pick them up from any agent or chat, alone or with people you invite.",
+  "logo": "assets/antigravity-logo.png",
+  "author": { "name": "2earl", "email": "promptshare@2earl.com", "url": "https://2earl.com" },
+  "homepage": "https://promptshare.cc/connect",
+  "repository": "https://github.com/2earl/promptshare-plugin",
+  "license": "MIT",
+  "keywords": ["prompts", "prompt library", "shared sessions", "handoff", "notes"],
+  "suggestedPrompts": [
+    "Find my saved prompt about code review and apply it to this diff",
+    "Load my project session from Prompt Share and tell me what is still open",
+    "Save a decision to my Prompt Share session: we ship on Friday"
+  ]
+}
