@@ -1,0 +1,12 @@
+{
+  "name": "promptshare",
+  "version": "1.0.0",
+  "description": "Prompt Share by 2earl: Keep the prompts you reuse and the notes you want to keep, use them from any assistant, and share them with people you choose.",
+  "mcpServers": {
+    "promptshare": {
+      "httpUrl": "https://mcp.2earl.com/promptshare",
+      "oauth": { "enabled": true }
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

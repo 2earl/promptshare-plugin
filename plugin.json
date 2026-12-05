@@ -1,0 +1,36 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "promptshare",
+  "version": "1.0.0",
+  "description": "Keep the prompts you reuse and the notes you want to keep, use them from any assistant, and share them with people you choose.",
+  "author": { "name": "2earl", "email": "promptshare@2earl.com", "url": "https://2earl.com" },
+  "homepage": "https://promptshare.cc/connect",
+  "repository": "https://github.com/2earl/promptshare-plugin",
+  "license": "MIT",
+  "keywords": ["prompts", "prompt library", "shared sessions", "collaboration", "notes"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Prompt Share",
+        "shortDescription": "Reusable prompts and sessions",
+        "longDescription": "Prompt Share keeps two things for you: prompts you reuse, and shared sessions: notes, decisions, questions and tasks you choose to keep, alone or with people you invite. Save a prompt from the conversation and find it later by words, in any assistant that connects to Prompt Share. Read public prompts other 2earl users published and copy one into your own. Load a shared session in another chat or another assistant, or only what changed since you last looked; assign tasks and search for what was decided. It stores only what you or your assistant explicitly save, never reads your chat history and keeps no profile of you. Publishing and inviting happen only on promptshare.cc. You need a free 2earl account: sign in with Google when you connect.",
+        "developerName": "2earl",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://promptshare.cc",
+        "supportURL": "https://2earl.com/contact",
+        "privacyPolicyURL": "https://2earl.com/privacy",
+        "termsOfServiceURL": "https://2earl.com/terms",
+        "defaultPrompt": [
+          "Find my saved prompt about code review and use it on this diff.",
+          "Load my Trip planning session and tell me what is still open.",
+          "Save this text as a private prompt called Weekly report."
+        ],
+        "brandColor": "#F15A24",
+        "brandColorDark": "#FBB03B",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

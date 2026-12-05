@@ -1,0 +1,15 @@
+{
+  "name": "2earl",
+  "owner": { "name": "2earl", "email": "promptshare@2earl.com" },
+  "metadata": { "description": "2earl's plugins for Claude Code." },
+  "plugins": [
+    {
+      "name": "promptshare",
+      "source": "./",
+      "description": "Keep the prompts you reuse and the notes you want to keep, use them from any assistant, and share them with people you choose.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "homepage": "https://promptshare.cc/connect"
+    }
+  ]
+}

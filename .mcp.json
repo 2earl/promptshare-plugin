@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "promptshare": {
+      "type": "http",
+      "url": "https://mcp.2earl.com/promptshare"
+    }
+  }
+}
