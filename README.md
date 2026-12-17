@@ -22,6 +22,24 @@ https://promptshare.cc/connect
 | **Antigravity** | `agy plugin install https://github.com/2earl/promptshare-plugin`, or add [`antigravity/mcp_config.json`](antigravity/mcp_config.json)'s entry to your `mcp_config.json`, then **Authenticate** |
 | **Any other MCP client** | Streamable HTTP at `https://mcp.2earl.com/promptshare`, OAuth 2.1 with discovery (RFC 9728), DCR or CIMD |
 
+## What its tools can do
+
+- **Read:** search and open your own, shared and public prompts and skills, and your shared
+  sessions. List tags, earlier versions and the email addresses you shared an item with.
+- **Save and change:** save, edit, copy and restore prompts and skills. Create and rename sessions,
+  add entries, replace a session's brief, assign and close tasks. Members see what is added to a
+  session. Edits to a prompt or skill that is already public are visible to everyone at once.
+- **Delete, permanently:** your prompts and skills (`delete_prompt`, `delete_skill`); a session you
+  own, with every entry, for every member (`delete_session`); entries you wrote, or any entry in a
+  session you own (`delete_session_entry`).
+- **Change access, only to reduce it:** make a public prompt or skill private again
+  (`unpublish_prompt`, `unpublish_skill`), stop sharing one with a person (`stop_sharing`), or
+  remove an item someone shared with you from your list (`remove_shared_with_me`).
+
+Its tools can't publish, share with someone new, invite people or make payments. You publish, share
+and invite yourself on promptshare.cc; `get_publish_link` only returns the page where you confirm
+publishing.
+
 ## What's here
 
 | File | For |
