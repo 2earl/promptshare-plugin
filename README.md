@@ -60,4 +60,7 @@ Prompt Share stores only what you or your assistant explicitly save; it never re
 history and keeps no profile of you. [Privacy policy](https://2earl.com/privacy) ·
 [Terms](https://2earl.com/terms) · Support: promptshare@2earl.com
 
-The files in this repository are under the MIT licence; the Prompt Share service is 2earl's.
+The files in this repository are under the [MIT licence](LICENSE). It covers these files only:
+manifests that point assistants at the Prompt Share service. The service itself
+(https://mcp.2earl.com/promptshare, promptshare.cc) is proprietary and governed by the
+[terms](https://2earl.com/terms).
