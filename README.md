@@ -51,6 +51,7 @@ publishing.
 | `.agents/plugins/marketplace.json` | Codex marketplace `2earl` |
 | `.antigravity-plugin/plugin.json`, `mcp_config.json`, `assets/antigravity-logo.png` | Antigravity plugin (and its Marketplace) |
 | `antigravity/mcp_config.json` | Antigravity, by hand |
+| `server.json`, `.github/workflows/mcp-registry.yml` | Official MCP Registry listing, `io.github.2earl/promptshare`. Merging a change to `server.json` publishes it; raise its `version` each time |
 | `scripts/build-openai-zip.sh` | The ZIP for OpenAI's plugin portal |
 
 ## Privacy and terms

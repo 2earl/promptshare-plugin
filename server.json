@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.2earl/promptshare",
+  "title": "Prompt Share",
+  "description": "Keep the prompts and skills you reuse and shared session notes, and use them from any assistant.",
+  "version": "1.0.0",
+  "websiteUrl": "https://promptshare.cc/connect",
+  "repository": {
+    "url": "https://github.com/2earl/promptshare-plugin",
+    "source": "github",
+    "id": "1484204128"
+  },
+  "icons": [
+    {
+      "src": "https://promptshare.cc/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.2earl.com/promptshare"
+    }
+  ]
+}
