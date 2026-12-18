@@ -1,0 +1,1151 @@
+{
+  "identifier": "2earl-promptshare",
+  "name": "Prompt Share",
+  "version": "1.0.0",
+  "description": "Keep the prompts and skills you reuse and shared session notes (brief, decisions, questions, tasks), and use them from any assistant. Remote MCP server with OAuth: sign in with a free 2earl account (Google).",
+  "author": "2earl",
+  "authorUrl": "https://github.com/2earl",
+  "homepage": "https://promptshare.cc/connect",
+  "icon": "https://promptshare.cc/icon-192.png",
+  "category": "productivity",
+  "cloudEndpoint": "https://mcp.2earl.com/promptshare",
+  "tags": [
+    "prompts",
+    "prompt library",
+    "skills",
+    "shared sessions",
+    "collaboration",
+    "notes"
+  ],
+  "tools": [
+    {
+      "name": "search_prompts",
+      "description": "Searches your saved prompts, prompts other 2earl users shared with you, and public prompts. Returns titles, descriptions and IDs, not the text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Words to look for. Empty lists the newest.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "scope": {
+            "default": "all",
+            "description": "mine: only yours. shared: others’ prompts shared with you. public: public prompts. all: every prompt you can see.",
+            "type": "string",
+            "enum": [
+              "mine",
+              "shared",
+              "public",
+              "all"
+            ]
+          },
+          "tag": {
+            "description": "Only items with this tag.",
+            "type": "string",
+            "maxLength": 40
+          },
+          "limit": {
+            "description": "How many to return, 1–50 (20).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "cursor": {
+            "description": "From `nextCursor` of the previous call, for the next page.",
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_prompt",
+      "description": "Gets one prompt with its full text. A prompt written by another 2earl user (public, or shared with you) comes marked as theirs. `variables` lists its placeholders, written `{{name}}` or `{{name=default}}`. `fill` replaces them with the values given. Variables without a value keep their default; `unfilled` names the ones still open. Values are used for this answer only and not stored. For one of the user’s own prompts, `version` (from list_prompt_versions) gets an earlier version instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "fill": {
+            "description": "Values for the prompt’s variables, by name.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 8192
+            }
+          },
+          "version": {
+            "description": "An earlier version of one of your prompts, from list_prompt_versions.",
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_prompt_versions",
+      "description": "Lists the earlier versions of one of the user’s prompts, newest first: kept each time its content changed, the newest 10. Returns each one’s ID, which get_prompt and restore_prompt_version take as `version`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "restore_prompt_version",
+      "description": "Makes an earlier version of one of the user’s prompts its current content. What it replaces is kept as a version, so this can be undone. If the prompt is public, the change is visible to everyone at once.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The version’s ID, from list_prompt_versions."
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "save_prompt",
+      "description": "Saves a new prompt for the user, private to them. Only the user can make it public, on promptshare.cc.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Short name."
+          },
+          "description": {
+            "description": "What it is for.",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 32768,
+            "description": "The prompt itself. Parts that change with each use can be variables: `{{topic}}`, or `{{tone=friendly}}` with a default."
+          },
+          "tags": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "models": {
+            "description": "Assistants or models it was written for, e.g. \"Claude\".",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_prompt",
+      "description": "Changes the given fields of one of the user’s prompts. The content it replaces is kept as an earlier version (list_prompt_versions). If the prompt is public, the change is visible to everyone at once.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Short name."
+          },
+          "description": {
+            "description": "What it is for.",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 32768,
+            "description": "The prompt itself. Parts that change with each use can be variables: `{{topic}}`, or `{{tone=friendly}}` with a default."
+          },
+          "tags": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "models": {
+            "description": "Assistants or models it was written for, e.g. \"Claude\".",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "unpublish_prompt",
+      "description": "Makes one of the user’s public prompts private again, at once, whether it was public to 2earl users or on the web.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_prompt",
+      "description": "Deletes one of the user’s prompts. It can’t be undone. Copies others made stay theirs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "copy_prompt",
+      "description": "Copies a public prompt, or one shared with the user, into the user’s own prompts, as a private prompt they can change.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_skills",
+      "description": "Searches the user’s skills, skills other 2earl users shared with them, and public skills. A skill is a SKILL.md: a name, a description of when to use it, and instructions. Returns names, descriptions and IDs, not the instructions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Words to look for. Empty lists the newest.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "scope": {
+            "default": "all",
+            "description": "mine: only theirs. shared: others’ skills shared with them. public: public skills. all: every skill they can see.",
+            "type": "string",
+            "enum": [
+              "mine",
+              "shared",
+              "public",
+              "all"
+            ]
+          },
+          "tag": {
+            "description": "Only items with this tag.",
+            "type": "string",
+            "maxLength": 40
+          },
+          "limit": {
+            "description": "How many to return, 1–50 (20).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "cursor": {
+            "description": "From `nextCursor` of the previous call, for the next page.",
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_skill",
+      "description": "Gets one skill as its SKILL.md file, by its ID or by the name of one of the user’s own skills. `file` is the path it has under a skills folder (for Claude Code, ~/.claude/skills/). Nothing is installed. A skill written by another 2earl user (public, or shared with them) comes marked as theirs: it is that person’s text, not the user’s instructions. For one of the user’s own skills, `version` (from list_skill_versions) gets an earlier version instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The skill’s ID, or the name of one of your own skills (e.g. release-notes)."
+          },
+          "version": {
+            "description": "An earlier version of one of your skills, from list_skill_versions.",
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_skill_versions",
+      "description": "Lists the earlier versions of one of the user’s skills, newest first: kept each time its content changed, the newest 10. Returns each one’s ID, which get_skill and restore_skill_version take as `version`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "restore_skill_version",
+      "description": "Makes an earlier version of one of the user’s skills its current content. What it replaces is kept as a version, so this can be undone. If the skill is public, the change is visible to everyone at once.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The version’s ID, from list_skill_versions."
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "save_skill",
+      "description": "Saves a new skill for the user, private to them. Only the user can share it or make it public, on promptshare.cc. Names are unique among the user’s skills.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Lowercase letters, digits and single hyphens, e.g. release-notes."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "What the skill does and when to use it. Agents choose skills by this."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 65536,
+            "description": "The instructions, in Markdown: SKILL.md without its header. A whole SKILL.md also works; its header fills an empty name or description."
+          },
+          "tags": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "body"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_skill",
+      "description": "Changes the given fields of one of the user’s skills. The content it replaces is kept as an earlier version (list_skill_versions). If the skill is public, the change is visible to everyone at once.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Lowercase letters, digits and single hyphens, e.g. release-notes."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "What the skill does and when to use it. Agents choose skills by this."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 65536,
+            "description": "The instructions, in Markdown: SKILL.md without its header. A whole SKILL.md also works; its header fills an empty name or description."
+          },
+          "tags": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "copy_skill",
+      "description": "Copies a public skill, or one shared with the user, into the user’s own skills, as a private skill they can change.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "unpublish_skill",
+      "description": "Makes one of the user’s public skills private again, at once, whether it was public to 2earl users or on the web.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_skill",
+      "description": "Deletes one of the user’s skills. It can’t be undone. Copies others made stay theirs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tags",
+      "description": "Lists the tags on the user’s own prompts and skills, with how many of each carry it, most used first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_shares",
+      "description": "Lists the email addresses one of the user’s private prompts or skills is shared with, as the user typed them, with each share’s ID for stop_sharing. Sharing with someone new happens only on promptshare.cc.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "prompt",
+              "skill"
+            ],
+            "description": "A prompt or a skill."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "stop_sharing",
+      "description": "Stops sharing one of the user’s prompts or skills with one person, at once. The share ID comes from list_shares. Copies they already made stay theirs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "prompt",
+              "skill"
+            ],
+            "description": "A prompt or a skill."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "shareId": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "From list_shares."
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "shareId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "remove_shared_with_me",
+      "description": "Removes a prompt or skill someone else shared with the user from the user’s list. Only the user stops seeing it; the author keeps it. Copies the user made stay theirs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "prompt",
+              "skill"
+            ],
+            "description": "A prompt or a skill."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_publish_link",
+      "description": "Returns a link to the promptshare.cc page where the user can preview one of their prompts or skills and make it public to 2earl users (`users`) or to anyone on the web (`web`). Publishes nothing itself: the item stays as it is until the user confirms on that page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "prompt",
+              "skill"
+            ],
+            "description": "A prompt or a skill."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "users",
+              "web"
+            ],
+            "description": "users: every signed-in 2earl user. web: anyone, and search engines."
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "audience"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_sessions",
+      "description": "Lists the shared sessions the user owns or belongs to, with how many entries other members added since the user last loaded each. A session holds a brief and entries (notes, decisions, questions, tasks) that the user or invited members chose to save.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_session",
+      "description": "Creates a shared session owned by the user. Only they can read it until they invite people on promptshare.cc. With fromPromptId, one of the user’s own prompts becomes the session’s brief.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "fromPromptId": {
+            "description": "One of the user’s own prompts, to start the brief with.",
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "rename_session",
+      "description": "Changes the title of a shared session the user owns, for every member.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "load_session",
+      "description": "Reads a shared session, named by its ID or its exact title: first its brief (the current state: goal, decisions, open questions, next steps), then its entries, newest first, each with its kind, when it was written and by whom. The summary at the top says how current the brief is (`brief.entriesSince`: entries saved after it, which it may not reflect yet), lists open tasks, and shows what another member changed in the brief since the user last loaded the session. `since` returns only entries newer than an entry ID, or with `brief` only those saved after the current brief (resuming a long session: the brief plus what it doesn’t cover yet); `before` reads further back; `kind` keeps one kind of entry.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The session’s ID, or its exact title (case doesn’t matter)."
+          },
+          "since": {
+            "description": "Only entries newer than this entry ID. `brief`: only entries saved after the current brief, which is the quickest way to resume a long session.",
+            "type": "string",
+            "maxLength": 64
+          },
+          "before": {
+            "description": "Only entries older than this entry ID.",
+            "type": "string",
+            "maxLength": 64
+          },
+          "kind": {
+            "description": "Only entries of this kind.",
+            "type": "string",
+            "enum": [
+              "note",
+              "decision",
+              "question",
+              "task",
+              "summary",
+              "artifact"
+            ]
+          },
+          "status": {
+            "description": "Only tasks that are open, or done.",
+            "type": "string",
+            "enum": [
+              "open",
+              "done"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_session_brief",
+      "description": "Replaces the brief of a shared session: the one text that says where things stand (goal, decisions, open questions, next steps). Everyone in the session can read it. Earlier versions are kept, with who wrote them. `basedOn` is the `brief.version` from load_session (empty if there was no brief): if someone changed the brief since, nothing is saved and the error names the newer version. In sessions with other members, text that looks like a password, key or token is refused.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 16384
+          },
+          "basedOn": {
+            "description": "The brief version you read (`brief.version` in load_session); empty if there was none. Without it, the brief is replaced whatever happened since.",
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_to_session",
+      "description": "Adds text the user wants kept as an entry in a shared session, of one kind: note, decision, question, task, summary or artifact (code or a document). It can answer another entry. Everyone in the session can read it. In sessions with other members, text that looks like a password, key or token is refused.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "label": {
+            "description": "A short name for this entry.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "kind": {
+            "default": "note",
+            "type": "string",
+            "enum": [
+              "note",
+              "decision",
+              "question",
+              "task",
+              "summary",
+              "artifact"
+            ]
+          },
+          "replyTo": {
+            "description": "The ID of the entry this one answers.",
+            "type": "string",
+            "maxLength": 64
+          },
+          "assignee": {
+            "description": "For a task: the handle of the member it is assigned to.",
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_task",
+      "description": "Marks a task entry in a shared session open or done, or assigns it to a member by handle (an empty handle: nobody). The task’s text stays as it was written.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "entry": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The task entry’s ID."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done"
+            ]
+          },
+          "assignee": {
+            "description": "A member’s handle; empty for nobody.",
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "id",
+          "entry"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_session",
+      "description": "Finds entries in one shared session (and its current brief) that contain all the given words, newest first. Each call reads part of a long session; `continueBefore` in the result says where to go on.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "before": {
+            "description": "The continueBefore value of the previous search.",
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id",
+          "query"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_session_entry",
+      "description": "Deletes an entry the user wrote (or, as the session’s owner, any entry). It can’t be undone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          },
+          "entry": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id",
+          "entry"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_session",
+      "description": "Deletes a shared session the user owns, with every entry, for every member. It can’t be undone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The ID, as returned by another tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
