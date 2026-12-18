@@ -53,6 +53,7 @@ publishing.
 | `antigravity/mcp_config.json` | Antigravity, by hand |
 | `server.json`, `.github/workflows/mcp-registry.yml` | Official MCP Registry listing, `io.github.2earl/promptshare`. Merging a change to `server.json` publishes it; raise its `version` each time |
 | `scripts/build-openai-zip.sh` | The ZIP for OpenAI's plugin portal |
+| `lhm.plugin.json` | LobeHub MCP Marketplace listing, `2earl-promptshare`. Update with `npx -y @lobehub/market-cli plugin update --dir .`; raise its `version` for a new release |
 
 ## Privacy and terms
 
